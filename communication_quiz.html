@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Get to the Point – Communication Quiz</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: #f5f5f3; color: #1a1a1a; min-height: 100vh; display: flex; justify-content: center; padding: 2rem 1rem; }
+  #quiz-wrap { width: 100%; max-width: 640px; }
+  h1 { font-size: 22px; font-weight: 500; margin-bottom: 4px; }
+  .subtitle { font-size: 14px; color: #666; margin-bottom: 1.5rem; }
+  .q-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+  .q-progress-bar { height: 4px; background: #ddd; border-radius: 2px; margin-bottom: 1.5rem; }
+  .q-progress-fill { height: 100%; background: #1D9E75; border-radius: 2px; transition: width 0.4s ease; }
+  .q-card { background: #fff; border: 1px solid #e0e0e0; border-radius: 12px; padding: 1.5rem; margin-bottom: 1rem; }
+  .q-text { font-size: 17px; font-weight: 500; margin-bottom: 1.25rem; line-height: 1.5; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 99px; margin-bottom: 12px; background: #E1F5EE; color: #0F6E56; border: 1px solid #1D9E75; }
+  .q-option { display: block; width: 100%; text-align: left; background: #f7f7f5; border: 1px solid #e0e0e0; border-radius: 8px; padding: 12px 16px; margin-bottom: 8px; font-size: 15px; color: #1a1a1a; cursor: pointer; transition: border-color 0.15s; font-family: inherit; }
+  .q-option:hover:not(:disabled) { border-color: #aaa; }
+  .q-option.correct { background: #EAF3DE; border-color: #639922; color: #27500A; }
+  .q-option.wrong { background: #FCEBEB; border-color: #A32D2D; color: #501313; }
+  .q-option.reveal { background: #EAF3DE; border-color: #639922; color: #27500A; opacity: 0.7; }
+  .q-feedback { margin-top: 1rem; padding: 12px 16px; border-radius: 8px; font-size: 14px; line-height: 1.6; display: none; }
+  .q-feedback.show { display: block; }
+  .q-feedback.correct-fb { background: #EAF3DE; color: #27500A; border: 1px solid #639922; }
+  .q-feedback.wrong-fb { background: #FCEBEB; color: #501313; border: 1px solid #A32D2D; }
+  .q-next { margin-top: 1.25rem; display: none; }
+  .q-next.show { display: block; }
+  .btn-next { background: #fff; border: 1px solid #bbb; border-radius: 8px; padding: 10px 20px; font-size: 15px; color: #1a1a1a; cursor: pointer; font-family: inherit; }
+  .btn-next:hover { background: #f0f0ee; }
+  .q-score-card { background: #fff; border: 1px solid #e0e0e0; border-radius: 12px; padding: 2rem; text-align: center; }
+  .score-num { font-size: 48px; font-weight: 500; color: #1D9E75; }
+  .score-label { font-size: 16px; color: #666; margin-bottom: 1rem; }
+  .score-msg { font-size: 16px; color: #1a1a1a; margin-bottom: 1.5rem; line-height: 1.6; }
+  .btn-restart { background: #fff; border: 1px solid #bbb; border-radius: 8px; padding: 10px 24px; font-size: 15px; color: #1a1a1a; cursor: pointer; font-family: inherit; }
+  .btn-restart:hover { background: #f0f0ee; }
+</style>
+</head>
+<body>
+<div id="quiz-wrap">
+  <h1>Get to the Point</h1>
+  <p class="subtitle">Communication Knowledge Quiz · 9 questions</p>
+  <div class="q-header">
+    <span style="font-size:14px;color:#666" id="q-counter">Question 1 of 9</span>
+    <span style="font-size:14px;color:#666" id="q-score-live">Score: 0</span>
+  </div>
+  <div class="q-progress-bar"><div class="q-progress-fill" id="q-prog" style="width:11%"></div></div>
+  <div id="q-area"></div>
+</div>
+
+<script>
+const qs = [
+  {
+    tag: "Pyramid Principle",
+    q: "What is the core idea behind the Pyramid Principle in communication?",
+    opts: ["Build up context before stating your conclusion","Start with your main point, then support it with details","Always use exactly three supporting arguments","Present data first, then interpret it"],
+    ans: 1,
+    fb: "The Pyramid Principle (Barbara Minto) says lead with your conclusion, then layer in the supporting arguments and evidence. This is especially powerful in business writing where readers are time-pressed."
+  },
+  {
+    tag: "BLUF",
+    q: "BLUF stands for 'Bottom Line Up Front'. When is it most effective to use BLUF?",
+    opts: ["When you need to persuade someone emotionally","When the reader needs context before they can understand the conclusion","When communicating with busy decision-makers who need the key message fast","When writing a detailed project post-mortem"],
+    ans: 2,
+    fb: "BLUF is a military-originated technique ideal for busy leaders. State the key message or decision needed in the very first sentence, then provide background. It respects the reader's time."
+  },
+  {
+    tag: "SBI Feedback",
+    q: "In the SBI feedback model, what does the 'I' stand for?",
+    opts: ["Issue","Impact","Intention","Improvement"],
+    ans: 1,
+    fb: "SBI = Situation, Behavior, Impact. The 'Impact' step is where you describe the actual effect of the behavior on you, the team, or the outcome. It transforms feedback from judgment into observable consequence."
+  },
+  {
+    tag: "Clarity",
+    q: "You need to ask your manager for a decision on a proposal. Which opening is most effective?",
+    opts: ['"Hi, I\'ve been looking into a few options and wanted to share some thoughts..."','"I need your decision on option A vs. B by Friday — here\'s a quick summary."','"There are pros and cons to both approaches, as you\'ll see below."','"Following up on our last conversation about the project roadmap..."'],
+    ans: 1,
+    fb: "The second option uses BLUF — it immediately states what is needed (a decision), the deadline, and signals a summary follows. The others bury the ask or open with vague preambles."
+  },
+  {
+    tag: "Pyramid Principle",
+    q: "Which structure best represents the Pyramid Principle?",
+    opts: ["Data → Analysis → Insight → Recommendation","Recommendation → Key arguments → Supporting evidence","Background → Problem → Options → Decision","Context → Timeline → Stakeholders → Next steps"],
+    ans: 1,
+    fb: "Recommendation first, then key arguments, then evidence at the base — that's the pyramid shape. The most important insight sits at the top, not buried at the end."
+  },
+  {
+    tag: "Conciseness",
+    q: "Which of these email subject lines gets to the point most effectively?",
+    opts: ["Following up","Quick question about the project","Action needed: approve Q3 budget by Thursday","Some thoughts on our meeting"],
+    ans: 2,
+    fb: "A good subject line acts like a headline — it tells the reader what's needed and by when. 'Action needed' signals urgency and 'by Thursday' sets a clear deadline. The others are vague and create work for the reader."
+  },
+  {
+    tag: "SBI Feedback",
+    q: "A colleague consistently interrupts others in meetings. Which is the best SBI-structured feedback?",
+    opts: ['"You always interrupt people — it\'s really frustrating."','"In yesterday\'s team call (S), you spoke over Ana twice (B). It stopped her from finishing her point and left the team without her input (I)."','"You might want to work on your listening skills in meetings."','"Some people felt uncomfortable in yesterday\'s meeting."'],
+    ans: 1,
+    fb: "The second option names a specific situation, describes observable behavior (not character), and explains the concrete impact. Avoid words like 'always' or vague impressions — they trigger defensiveness, not change."
+  },
+  {
+    tag: "Audience awareness",
+    q: "You're writing a status update for both your team and senior leadership. What's the best approach?",
+    opts: ["Write one detailed version so everyone has all the information","Write a short executive summary at the top, then detail below for those who need it","Send separate emails to each group","Use bullet points so it looks concise even with lots of detail"],
+    ans: 1,
+    fb: "The layered approach is key: executives get the headline summary at the top, while team members can scroll for detail. This respects different information needs without duplicating effort."
+  },
+  {
+    tag: "Clarity",
+    q: "What is the main risk of burying your key message at the end of a long email?",
+    opts: ["The reader might reply too quickly","The reader may stop reading before reaching the important point","The message will seem too informal","It violates standard business writing rules"],
+    ans: 1,
+    fb: "Busy readers often skim or stop reading early. If your ask or conclusion is at the end, it may never be seen. Front-loading the key message dramatically increases the chance it gets acted on."
+  }
+];
+
+let cur = 0, score = 0, answered = false;
+
+function render() {
+  const area = document.getElementById('q-area');
+  if (cur >= qs.length) { showScore(); return; }
+  const q = qs[cur];
+  answered = false;
+  document.getElementById('q-counter').textContent = `Question ${cur+1} of ${qs.length}`;
+  document.getElementById('q-score-live').textContent = `Score: ${score}`;
+  document.getElementById('q-prog').style.width = `${Math.round(((cur+1)/qs.length)*100)}%`;
+  area.innerHTML = `
+    <div class="q-card">
+      <span class="tag">${q.tag}</span>
+      <div class="q-text">${q.q}</div>
+      ${q.opts.map((o,i)=>`<button class="q-option" onclick="pick(${i})" id="opt${i}">${o}</button>`).join('')}
+      <div class="q-feedback" id="fb"></div>
+    </div>
+    <div class="q-next" id="q-next">
+      <button class="btn-next">${cur < qs.length-1 ? 'Next question →' : 'See my results →'}</button>
+    </div>
+  `;
+  document.getElementById('q-next').querySelector('button').onclick = next;
+}
+
+function pick(i) {
+  if (answered) return;
+  answered = true;
+  const q = qs[cur];
+  const fb = document.getElementById('fb');
+  q.opts.forEach((_,idx) => {
+    const btn = document.getElementById('opt'+idx);
+    btn.disabled = true;
+    if (idx === q.ans) btn.classList.add(i === q.ans ? 'correct' : 'reveal');
+    else if (idx === i) btn.classList.add('wrong');
+  });
+  const correct = i === q.ans;
+  if (correct) score++;
+  fb.className = `q-feedback show ${correct ? 'correct-fb' : 'wrong-fb'}`;
+  fb.innerHTML = `<strong>${correct ? '✓ Correct!' : '✗ Not quite.'}</strong> ${q.fb}`;
+  document.getElementById('q-next').classList.add('show');
+  document.getElementById('q-score-live').textContent = `Score: ${score}`;
+}
+
+function next() { cur++; render(); }
+
+function showScore() {
+  const pct = Math.round((score/qs.length)*100);
+  let msg, emoji;
+  if (pct >= 89) { msg = "Outstanding! You've clearly mastered these communication frameworks. Time to share your knowledge with the team."; emoji = "🏆"; }
+  else if (pct >= 67) { msg = "Great work! You have a solid grasp of the core principles. Review the questions you missed to sharpen the last few edges."; emoji = "💪"; }
+  else if (pct >= 44) { msg = "Good start! Some frameworks are clicking — keep practicing. Revisit BLUF, the Pyramid Principle, and SBI to build your confidence."; emoji = "📈"; }
+  else { msg = "Keep going! These are learnable skills. Try the quiz again after reviewing the communication frameworks — you'll be surprised how quickly it clicks."; emoji = "🌱"; }
+
+  document.getElementById('q-counter').textContent = 'Quiz complete';
+  document.getElementById('q-score-live').textContent = '';
+  document.getElementById('q-prog').style.width = '100%';
+  document.getElementById('q-area').innerHTML = `
+    <div class="q-score-card">
+      <div style="font-size:36px;margin-bottom:8px">${emoji}</div>
+      <div class="score-num">${score}/${qs.length}</div>
+      <div class="score-label">${pct}% correct</div>
+      <p class="score-msg">${msg}</p>
+      <button class="btn-restart" onclick="restart()">Try again</button>
+    </div>
+  `;
+}
+
+function restart() { cur = 0; score = 0; render(); }
+
+render();
+</script>
+</body>
+</html>
